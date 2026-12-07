@@ -50,7 +50,7 @@
     "@storybook/react-webpack5": "^10.6.10",
     "@swc/cli": "^0.8.2",
     "@swc/core": "^1.16.30",
-    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/jest-dom": "^8.0.0",
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
