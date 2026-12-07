@@ -194,5 +194,19 @@ const config = {
 
     return webpackConfig;
   },
+  storySorts: [
+    {
+      method: 'alphabetical',
+      order: [
+        'Global',
+        ['Color Palette', '*'],
+        'Layouts',
+        'Components',
+        'Templates',
+        'Pages',
+      ],
+      includeName: true,
+    },
+  ],
 };
 export default config;

@@ -35,10 +35,10 @@
     ">= 1% in US"
   ],
   "devDependencies": {
-    "@forumone/eslint-config-es5": "^5.0.1",
+    "@forumone/eslint-config-es5": "^5.0.3",
     "@forumone/eslint-config-react": "^3.1.1",
     "@forumone/tiny-mustache": "^3.0.5",
-    "@forumone/twig-drupal-filters": "^4.0.1",
+    "@forumone/twig-drupal-filters": "^4.0.7",
     "@forumone/twig-loader": "^2.0.1",
     "@inquirer/prompts": "^9.0.0",
     "@playwright/test": "^1.65.2",
@@ -94,7 +94,7 @@
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
     "webpack": "^5.113.0",
-    "webpack-cli": "^7.3.1",
+    "webpack-cli": "^7.3.2",
     "webpack-merge": "^6.0.1"
   },
   "dependencies": {
