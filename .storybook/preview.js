@@ -42,6 +42,9 @@ const preview = {
     controls: {
       disableSaveFromUI: true,
     },
+    docs: {
+      codePanel: false,
+    },
     layout: 'fullscreen',
   },
 };
