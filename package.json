@@ -40,7 +40,7 @@
     "@forumone/tiny-mustache": "^3.0.5",
     "@forumone/twig-drupal-filters": "^4.0.1",
     "@forumone/twig-loader": "^2.0.1",
-    "@inquirer/prompts": "^8.8.2",
+    "@inquirer/prompts": "^9.0.0",
     "@playwright/test": "^1.65.2",
     "@pmmmwh/react-refresh-webpack-plugin": "^0.6.3",
     "@storybook/addon-a11y": "^10.6.10",
