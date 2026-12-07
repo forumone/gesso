@@ -205,7 +205,7 @@ const config = {
         'Templates',
         'Pages',
       ],
-      includeName: true,
+      includeNames: true,
     },
   ],
 };
