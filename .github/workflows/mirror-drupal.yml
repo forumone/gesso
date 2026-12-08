@@ -1,0 +1,51 @@
+name: Mirror to Drupal.org
+
+# Replaces the former Buildkite "Mirror push script" step.
+on:
+  push:
+    branches:
+      - 6.x
+      - 5.x
+      - 4.x
+      - 8.x-3.x
+      - 8.x-2.x
+  workflow_dispatch:
+
+# Never run two pushes for the same branch at once, and never cancel one mid-push.
+concurrency:
+  group: mirror-drupal-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    name: Push to git.drupal.org
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure SSH
+        env:
+          F1_BUILDER_SSH_KEY: ${{ secrets.F1_BUILDER_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          ssh-keyscan git.drupal.org >> ~/.ssh/known_hosts
+          printf '%s\n' "$F1_BUILDER_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          git config --global core.sshCommand "ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes"
+
+      - name: Push to Drupal.org
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git remote add drupal git@git.drupal.org:project/gesso.git
+          git fetch drupal
+          # Fast-forward only: a non-force push is rejected if histories diverge.
+          git push drupal "HEAD:refs/heads/${BRANCH}"
