@@ -1,0 +1,52 @@
+// Storybook: Breakpoints
+
+@use 'sass:map';
+@use '00-config' as *;
+
+// Scroll horizontally when the viewport is narrower than a bar.
+.gesso-storybook-breakpoints {
+  list-style: none;
+  margin: 0;
+  overflow-x: auto;
+  padding: 0 0 2rem 0;
+}
+
+.gesso-storybook-breakpoints__note {
+  margin-block-end: 1.5rem;
+}
+
+.gesso-storybook-breakpoints__item {
+  margin-block-end: 1.5rem;
+}
+
+.gesso-storybook-breakpoints__label {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-block-end: 0.25rem;
+}
+
+.gesso-storybook-breakpoints__name {
+  font-weight: bold;
+}
+
+.gesso-storybook-breakpoints__value {
+  font-variant-numeric: tabular-nums;
+}
+
+.gesso-storybook-breakpoints__bar {
+  background-color: #999;
+  block-size: 1.5rem;
+  border-inline: 4px solid #333;
+}
+
+// Color each bar once the viewport is at or past its breakpoint.
+@each $name, $width in map.get($gesso, breakpoints) {
+  .gesso-storybook-breakpoints__item--#{$name}
+    .gesso-storybook-breakpoints__bar {
+    @include breakpoint($width) {
+      background-color: #7a7ae1;
+    }
+  }
+}
