@@ -54,11 +54,16 @@ Drupal.behaviors.backToTop = {
           event.preventDefault();
           const coords = target.getBoundingClientRect();
           target.setAttribute('tabIndex', '-1');
+          // Jumps instead of animating for users who prefer reduced motion.
+          const reduceMotion = window.matchMedia(
+            '(prefers-reduced-motion: reduce)'
+          ).matches;
           window.scrollTo({
             top: coords.top,
-            behavior: 'smooth',
+            behavior: reduceMotion ? 'auto' : 'smooth',
           });
-          target.focus();
+          // preventScroll stops focus() from cancelling the smooth scroll.
+          target.focus({ preventScroll: true });
         }
       });
     }
