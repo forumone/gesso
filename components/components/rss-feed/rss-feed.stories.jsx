@@ -17,6 +17,7 @@ const settings = {
   argTypes: {
     ...getArgTypesFromComponent(componentInfo, {
       hideArgs: globalData,
+      hide: ['image_path'],
     }),
   },
 };
