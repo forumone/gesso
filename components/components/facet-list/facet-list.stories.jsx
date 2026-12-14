@@ -22,6 +22,14 @@ const settings = {
   decorators: [withGlobalWrapper],
   argTypes: {
     ...baseArgTypes,
+    // Story-only: facet-list.twig doesn't use this. The story passes it through
+    // to each child facet (facet.twig), so it's defined here, not in the YAML.
+    show_count: {
+      name: 'Show Count',
+      description: 'Whether each facet displays its count (passed to facets).',
+      control: { type: 'boolean' },
+      table: { category: 'story' },
+    },
     list_type: {
       ...baseArgTypes.list_type,
       options: ['ul', 'ol'],

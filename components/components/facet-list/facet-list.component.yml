@@ -19,10 +19,6 @@ props:
         - 'null'
       title: Empty Message
       description: 'Message to display when the facet list is empty.'
-    show_count:
-      type: boolean
-      title: Show Count
-      description: 'Whether to display the count of items for each facet in the list.'
     facets:
       type: array
       title: Facets
