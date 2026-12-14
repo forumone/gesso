@@ -101,4 +101,10 @@ function getArgTypesFromComponent(
   return argTypes;
 }
 
+export function hideArgTypes(keys) {
+  return Object.fromEntries(
+    keys.map(key => [key, { table: { disable: true } }])
+  );
+}
+
 export default getArgTypesFromComponent;
