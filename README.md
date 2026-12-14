@@ -206,6 +206,61 @@ To match Storybook to your site’s branding, change the colors in
 docs](https://storybook.js.org/docs/react/configure/theming) for more
 information about and examples of theming.
 
+### Story controls
+
+Use `getArgTypesFromComponent()` to build a story's `argTypes` from its
+`*.component.yml` (prop titles, types, descriptions, defaults). Storybook shows a
+control for every arg, so pass options to hide the ones that shouldn't be edited.
+Options use arg keys (machine names), not prop titles.
+
+| Option     | Description                                                                       |
+| ---------- | --------------------------------------------------------------------------------- |
+| `hideArgs` | Extra args passed to the template (e.g. `globalData`). Hidden unless in the YAML. |
+| `hide`     | Keys to hide, including props/slots from the YAML (e.g. `image_path`).            |
+| `show`     | Keys from `hideArgs` to keep visible (e.g. `year`).                               |
+
+```js
+import componentInfo from './date.component.yml';
+import globalData from '../../../source/00-config/storybook.global-data.yml';
+import getArgTypesFromComponent from '../../../.storybook/getArgTypesFromComponent.js';
+
+const baseArgTypes = getArgTypesFromComponent(componentInfo, {
+  hideArgs: globalData,
+  hide: ['image_path'],
+  show: ['year', 'month'],
+});
+
+const settings = {
+  title: 'Components/Date',
+  argTypes: {
+    ...baseArgTypes,
+    // Spread the base config when overriding so titles/descriptions are kept.
+    date_format: { ...baseArgTypes.date_format, control: { type: 'select' } },
+  },
+};
+```
+
+Hidden args are still passed to the template, so remember to include
+`...globalData` in the story's `args`.
+
+For stories without a `*.component.yml`, or to hide extra keys (e.g. sample data
+like `facets_data`), use the `hideArgTypes()` named export. It takes an array of
+keys and returns argTypes that hide them from the controls and docs tables:
+
+```js
+import { hideArgTypes } from '../../../.storybook/getArgTypesFromComponent.js';
+
+const settings = {
+  title: 'Components/Example',
+  argTypes: {
+    ...baseArgTypes,
+    ...hideArgTypes(['example_data']),
+  },
+};
+```
+
+Spread it _last_: it replaces any existing config for those keys.
+
 ### DDEV and allowed hosts
 
 Storybook 10 validates the `Host` header on dev-server requests. When you access
