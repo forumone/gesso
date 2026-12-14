@@ -15,12 +15,10 @@ const settings = {
   title: 'Components/RSS Feed',
   decorators: [withGlobalWrapper],
   argTypes: {
-    ...getArgTypesFromComponent(componentInfo),
-  },
-  parameters: {
-    controls: {
-      include: ['link_text'],
-    },
+    ...getArgTypesFromComponent(componentInfo, {
+      hideArgs: globalData,
+      hide: ['image_path'],
+    }),
   },
 };
 
