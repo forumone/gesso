@@ -21,10 +21,12 @@ queue](https://github.com/forumone/gesso/issues).
 The following packages need to be installed on your system in order to compile
 and use Gesso.
 
--   [Node](https://nodejs.org/en/) version 22. Long-term stable
-    recommended.
+-   [Node](https://nodejs.org/en/) version 24.15.0 or greater. Long-term stable
+    recommended. The `lib/` build tools are TypeScript that Node runs directly,
+    so older versions are not supported.
 
--   [npm](https://www.npmjs.com/get-npm) version 10.7.0 or greater.
+-   [npm](https://www.npmjs.com/get-npm) version 11 or greater (bundled with
+    Node 24).
 
 ## Installation
 
@@ -55,19 +57,46 @@ and use Gesso.
     it will allow you to use images uploaded to Drupal as background images,
     with different image sizes at different breakpoints.
 
-Because Gesso is a starter theme, you may want to rename the Gesso directory or
-copy its contents to a new custom theme directory based on the name of your
-project.
+Because Gesso is a starter theme, you may want to generate a new custom theme
+from it using Drupal’s
+[starterkit](https://www.drupal.org/docs/core-modules-and-themes/core-themes/starterkit-theme)
+support.
 
-The easiest way to accomplish this is to use
-[Drush](https://github.com/drush-ops/drush). Type `drush help gesso` for more
-information. If you get an error that the `gesso` command is not defined, make
-sure you have enabled the Gesso Helper module.
+If you are using a copy of Gesso cloned from GitHub, you will need to add
+the current version number into your `gesso.info.yml` file before generating.
+If you are using a version installed as a contrib theme, it may already have
+the version number in there. You also want to delete the `node_modules` directory
+in the `gesso` theme. (Not having node_modules there will make the theme creation
+process much faster!)
 
-If you can’t use Drush, then manually replace all instances of `gesso` within
-this directory with a machine-readable name of your choice, including folder
-names, filenames, and all occurrences within files. This custom name must start
-with a letter and may only contain lowercase letters, numbers, and underscores.
+Run:
+
+```shell
+ddev exec vendor/bin/dr generate-theme my_theme --starterkit gesso \
+  --name "My Theme" --description "My custom theme" --path themes
+```
+
+If you are not using DDEV, run the same command without the `ddev exec` prefix.
+
+On Drupal 11.3 and earlier, which do not have `vendor/bin/dr`, use
+`ddev php web/core/scripts/drupal generate-theme` (or
+`php web/core/scripts/drupal generate-theme` without DDEV) with the same
+arguments.
+
+The machine name must start with a letter and may only contain lowercase
+letters, numbers, and underscores. It should not contain the word `gesso` or
+weird things will happen.
+
+The new theme is created in the directory given by `--path` (relative to the
+Drupal root). Compiled assets (`dist/css`, `dist/js`, etc.) and `node_modules`
+are not copied. The
+Gesso Helper module is copied into the new theme unchanged and keeps the
+name `gesso_helper`. **Make sure only one copy of `gesso_helper` exists in your
+codebase.** (You can delete the original `gesso` theme after creating your new
+copy.)
+
+Because compiled assets are not copied, install dependencies and build them in
+the new theme before enabling it.
 
 Edit the `.info.yml` file and update the theme name and description. You can
 also change the screenshot image (`images/screenshot.png`) shown on the
@@ -143,7 +172,7 @@ npm run component -- --name my-component --folder components
 
 ## Directory structure
 
-Gesso organizes its source files across three top-level directories:
+Gesso organizes its source files across four top-level directories:
 
 -   `components/`: Single Directory Components (SDCs), subdivided by category:
     `components/components/`, `components/layouts/`, and `components/templates/`.
@@ -160,6 +189,8 @@ Gesso organizes its source files across three top-level directories:
     (block, content, field, form, etc.). These are standard Drupal theme
     templates and are separate from the Twig files inside `components/`.
 
+-   `lib/`: Build tools, mostly written in TypeScript.
+
 Note that the `components/templates/` subdirectory contains SDC Storybook
 templates for full-page layouts (page, homepage, landing page, etc.). These are
 _not_ Drupal templates — they are SDC components used for node detail pages.
@@ -174,6 +205,61 @@ To match Storybook to your site’s branding, change the colors in
 `.storybook/manager-head.html`. See the [Storybook
 docs](https://storybook.js.org/docs/react/configure/theming) for more
 information about and examples of theming.
+
+### Story controls
+
+Use `getArgTypesFromComponent()` to build a story's `argTypes` from its
+`*.component.yml` (prop titles, types, descriptions, defaults). Storybook shows a
+control for every arg, so pass options to hide the ones that shouldn't be edited.
+Options use arg keys (machine names), not prop titles.
+
+| Option     | Description                                                                       |
+| ---------- | --------------------------------------------------------------------------------- |
+| `hideArgs` | Extra args passed to the template (e.g. `globalData`). Hidden unless in the YAML. |
+| `hide`     | Keys to hide, including props/slots from the YAML (e.g. `image_path`).            |
+| `show`     | Keys from `hideArgs` to keep visible (e.g. `year`).                               |
+
+```js
+import componentInfo from './date.component.yml';
+import globalData from '../../../source/00-config/storybook.global-data.yml';
+import getArgTypesFromComponent from '../../../.storybook/getArgTypesFromComponent.js';
+
+const baseArgTypes = getArgTypesFromComponent(componentInfo, {
+  hideArgs: globalData,
+  hide: ['image_path'],
+  show: ['year', 'month'],
+});
+
+const settings = {
+  title: 'Components/Date',
+  argTypes: {
+    ...baseArgTypes,
+    // Spread the base config when overriding so titles/descriptions are kept.
+    date_format: { ...baseArgTypes.date_format, control: { type: 'select' } },
+  },
+};
+```
+
+Hidden args are still passed to the template, so remember to include
+`...globalData` in the story's `args`.
+
+For stories without a `*.component.yml`, or to hide extra keys (e.g. sample data
+like `facets_data`), use the `hideArgTypes()` named export. It takes an array of
+keys and returns argTypes that hide them from the controls and docs tables:
+
+```js
+import { hideArgTypes } from '../../../.storybook/getArgTypesFromComponent.js';
+
+const settings = {
+  title: 'Components/Example',
+  argTypes: {
+    ...baseArgTypes,
+    ...hideArgTypes(['example_data']),
+  },
+};
+```
+
+Spread it _last_: it replaces any existing config for those keys.
 
 ### DDEV and allowed hosts
 
@@ -260,6 +346,14 @@ additional customizations.
 
 The Prettier config can be changed in the `.prettierrc` file.
 
+### Running all checks
+
+`npm test` runs, in order, ESLint on `source/` and `components/`
+(`npm run eslint`), ESLint on `lib/` (`npm run eslint:lib`), the TypeScript type
+check for `lib/` (`npm run typecheck:lib`), and Stylelint (`npm run stylelint`).
+Each can also be run on its own. Unit tests are run separately with
+`npm run test:unit`.
+
 ## JavaScript
 
 JavaScript can be compiled to individual JS files scoped to a component or
@@ -271,14 +365,17 @@ directories.
 
 ### Modules
 
-Prefix the name of your JavaScript file with `_`, e.g. `_Menu.es6.js`. Place
-helper modules in a `modules/` subdirectory inside the component directory.
-Import them into the component’s entry point script.
+Name helper modules `_[name].source.js`, e.g. `_Menu.source.js`. The `_` prefix
+tells the build not to compile them to their own file. Place helper modules in
+a `modules/` subdirectory inside the component directory. Import them into the
+component’s entry point script. Unit tests are named `[name].test.js` (or
+`_[name].test.js` for a helper module) and live next to the file they test.
 
 ### Individual component/library scripts
 
 Name your component JS entry point `[component-name].source.js`, e.g.
-`dropdown-menu.source.js`. DO NOT prefix it with `_`. Import your JS file at the
+`dropdown-menu.source.js`. It is compiled to `dropdown-menu.js`. DO NOT prefix it with `_`.
+The compiled `.js` file is gitignored; `*.source.js` and `*.test.js` are tracked. Import your JS file at the
 top of your Storybook file. See `dropdown-menu.stories.jsx` for an example.
 
 As with CSS, component JS assets are auto-discovered by Drupal’s SDC system via
@@ -555,13 +652,13 @@ z-index: gesso-z-index(modal);
 
 The values in Gesso’s configuration file are also exported to JavaScript objects
 so that the same values can be used in CSS and JS. The JS objects can be found
-in `source/00-config/_GESSO.es6.js`. This file is also rebuilt whenever
+in `source/00-config/_GESSO.source.js`. This file is also rebuilt whenever
 `npm run dev` or `npm run build` are run.
 
 For example, to use a breakpoint in a script:
 
 ```js
-import { BREAKPOINTS } from '../../../00-config/_GESSO.es6';
+import { BREAKPOINTS } from '../../../00-config/_GESSO.source';
 
 if (window.matchMedia(`min-width: ${BREAKPOINTS.desktop}`).matches) {
   // Some script that should only run on larger screens.
