@@ -52,14 +52,15 @@ Drupal.behaviors.backToTop = {
 
         if (target instanceof HTMLElement) {
           event.preventDefault();
-          const coords = target.getBoundingClientRect();
           target.setAttribute('tabIndex', '-1');
           // Jumps instead of animating for users who prefer reduced motion.
           const reduceMotion = window.matchMedia(
             '(prefers-reduced-motion: reduce)'
           ).matches;
+          // Rect is viewport-relative; scrollTo needs a document position.
+          const coords = target.getBoundingClientRect();
           window.scrollTo({
-            top: coords.top,
+            top: coords.top + window.scrollY,
             behavior: reduceMotion ? 'auto' : 'smooth',
           });
           // preventScroll stops focus() from cancelling the smooth scroll.
