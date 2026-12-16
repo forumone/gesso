@@ -1,0 +1,16 @@
+<p class="gesso-storybook-breakpoints__note">Resize the viewport: a bar changes color once the viewport is at or past that breakpoint.</p>
+<ol class="gesso-storybook-breakpoints">
+  {% apply spaceless %}
+    {% for name, width in gesso.breakpoints %}
+      {% set pixels = width|replace({'px': ''}) %}
+      {% set remValue = pixels / (gesso.typography['base-font-size']|replace({'px': ''})) %}
+      <li class="gesso-storybook-breakpoints__item gesso-storybook-breakpoints__item--{{ name|trim }}">
+        <div class="gesso-storybook-breakpoints__label">
+          <span class="gesso-storybook-breakpoints__name">{{ name|trim }}</span>
+          <span class="gesso-storybook-breakpoints__value">{{ width }} / {{ remValue|round(2) }}rem</span>
+        </div>
+        <div class="gesso-storybook-breakpoints__bar" style="inline-size: {{ width }};"></div>
+      </li>
+    {% endfor %}
+  {% endapply %}
+</ol>

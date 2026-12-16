@@ -1,0 +1,15 @@
+<ol class="gesso-storybook-constrains">
+  {% apply spaceless %}
+    {% for name, width in gesso.constrains %}
+      {% set pixels = width|replace({'px': ''}) %}
+      {% set remValue = pixels / (gesso.typography['base-font-size']|replace({'px': ''})) %}
+      <li class="gesso-storybook-constrains__item">
+        <div class="gesso-storybook-constrains__label">
+          <span class="gesso-storybook-constrains__name">{{ name|trim }}</span>
+          <span class="gesso-storybook-constrains__value">{{ width }} / {{ remValue|round(2) }}rem</span>
+        </div>
+        <div class="gesso-storybook-constrains__bar" style="inline-size: {{ width }};"></div>
+      </li>
+    {% endfor %}
+  {% endapply %}
+</ol>
