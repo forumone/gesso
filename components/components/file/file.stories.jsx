@@ -4,36 +4,32 @@ import { withGlobalWrapper } from '../../../.storybook/decorators.jsx';
 import twigTemplate from './file.twig';
 import data from './file.yml';
 import globalData from '../../../source/00-config/storybook.global-data.yml';
-import './file.source.scss';
 // Importing components to ensure their assets get loaded in Storybook when they
 // get referenced since Drupal loads them as a library.
 import '../icon-link/icon-link.stories.jsx';
+import './file.source.scss';
 import componentInfo from './file.component.yml';
 import getArgTypesFromComponent from '../../../.storybook/getArgTypesFromComponent.js';
+
+const baseArgTypes = getArgTypesFromComponent(componentInfo, {
+  hideArgs: globalData,
+  hide: ['url', 'image_path'],
+});
 
 const settings = {
   title: 'Components/File',
   decorators: [withGlobalWrapper],
   argTypes: {
-    ...getArgTypesFromComponent(componentInfo),
+    ...baseArgTypes,
     icon_name: {
+      ...baseArgTypes.icon_name,
       options: ['download', 'file'],
       control: { type: 'select' },
     },
     file_mime: {
+      ...baseArgTypes.file_mime,
       options: ['application/pdf', 'application/xml', 'text/csv', 'text/plain'],
       control: { type: 'select' },
-    },
-  },
-  parameters: {
-    controls: {
-      include: [
-        'modifier_classes',
-        'icon_name',
-        'file_name',
-        'file_mime',
-        'file_size',
-      ],
     },
   },
 };
