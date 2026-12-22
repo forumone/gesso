@@ -5,10 +5,6 @@ on:
   push:
     branches:
       - 6.x
-      - 5.x
-      - 4.x
-      - 8.x-3.x
-      - 8.x-2.x
   workflow_dispatch:
 
 # Never run two pushes for the same branch at once, and never cancel one mid-push.
