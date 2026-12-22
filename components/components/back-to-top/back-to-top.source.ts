@@ -52,13 +52,24 @@ Drupal.behaviors.backToTop = {
 
         if (target instanceof HTMLElement) {
           event.preventDefault();
-          const coords = target.getBoundingClientRect();
           target.setAttribute('tabIndex', '-1');
+          // Jumps instead of animating for users who prefer reduced motion.
+          const reduceMotion = window.matchMedia(
+            '(prefers-reduced-motion: reduce)'
+          ).matches;
+          // Rect is viewport-relative; scrollTo needs a document position.
+          // Fixed/sticky targets stay pinned in the viewport, so their rect
+          // says nothing about where they live; go to the top of the page.
+          const isPinned = ['fixed', 'sticky'].includes(
+            window.getComputedStyle(target).position
+          );
+          const coords = target.getBoundingClientRect();
           window.scrollTo({
-            top: coords.top,
-            behavior: 'smooth',
+            top: isPinned ? 0 : coords.top + window.scrollY,
+            behavior: reduceMotion ? 'auto' : 'smooth',
           });
-          target.focus();
+          // preventScroll stops focus() from cancelling the smooth scroll.
+          target.focus({ preventScroll: true });
         }
       });
     }

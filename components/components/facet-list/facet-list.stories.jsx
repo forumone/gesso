@@ -12,19 +12,28 @@ import './facet-list.source.scss';
 import componentInfo from './facet-list.component.yml';
 import getArgTypesFromComponent from '../../../.storybook/getArgTypesFromComponent.js';
 
+const baseArgTypes = getArgTypesFromComponent(componentInfo, {
+  hideArgs: globalData,
+  hide: ['facets', 'item_modifier_classes'],
+});
+
 const settings = {
   title: 'Components/Facets/Facet List',
   decorators: [withGlobalWrapper],
   argTypes: {
-    ...getArgTypesFromComponent(componentInfo),
+    ...baseArgTypes,
+    // Story-only: facet-list.twig doesn't use this. The story passes it through
+    // to each child facet (facet.twig), so it's defined here, not in the YAML.
+    show_count: {
+      name: 'Show Count',
+      description: 'Whether each facet displays its count (passed to facets).',
+      control: { type: 'boolean' },
+      table: { category: 'story' },
+    },
     list_type: {
+      ...baseArgTypes.list_type,
       options: ['ul', 'ol'],
       control: { type: 'select' },
-    },
-  },
-  parameters: {
-    controls: {
-      include: ['modifier_classes', 'show_count', 'list_type', 'empty'],
     },
   },
 };
