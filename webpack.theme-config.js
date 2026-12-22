@@ -49,6 +49,8 @@ const themeConfig = (_env, argv) => ({
   },
   output: {
     path: path.resolve(__dirname, 'dist'),
+    // The design token loader writes its Sass and JS artifacts to source/.
+    allowOutside: [path.resolve(__dirname, 'source/00-config')],
   },
   stats: 'minimal',
 });
