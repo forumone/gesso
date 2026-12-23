@@ -58,6 +58,15 @@ final class StarterKit implements StarterKitInterface {
       "gesso: resolve(__dirname, '../', 'components')" => "{$machine_name}: resolve(__dirname, '../', 'components')",
     ]);
 
+    // These files are otherwise unedited, but refer to the theme's own
+    // components and libraries.
+    self::replaceInFile("$working_dir/source/01-global/gesso.macro.twig", [
+      "'gesso:tag'" => "'{$machine_name}:tag'",
+    ]);
+    self::replaceInFile("$working_dir/lib/component-generator/templates/ComponentYml.hbs", [
+      '- gesso/global' => "- {$machine_name}/global",
+    ]);
+
     // The original theme always exists at generation time, so a second copy of
     // the Gesso Helper module is expected until it is removed.
     fwrite(STDERR, "\nNOTE: The gesso_helper module was copied into $machine_name unchanged. Only one copy of\n"
