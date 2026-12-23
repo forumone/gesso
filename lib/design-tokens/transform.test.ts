@@ -69,7 +69,7 @@ describe('asSassValue', () => {
   it('returns SassValue nodes as-is', () => {
     const value = new SassValue(undefined, 'x');
 
-    expect(asSassValue(value as never)).toBe(value);
+    expect(asSassValue(value)).toBe(value);
   });
 
   it('converts a !sass tagged scalar', () => {
@@ -83,7 +83,7 @@ describe('asSassValue', () => {
   it('returns undefined for ordinary scalars', () => {
     const doc = parseDocument('a: 1\n');
 
-    expect(asSassValue(doc.get('a', true) as never)).toBeUndefined();
+    expect(asSassValue(doc.get('a', true))).toBeUndefined();
   });
 });
 
@@ -102,26 +102,22 @@ describe('transformers', () => {
   it('identityTransformer returns the node value', () => {
     const { node, doc } = scalarFixture(source, ['gesso', 'palette', 'red']);
 
-    expect(identityTransformer(node, doc as never, new CodeMap(source))).toBe(
-      '#f00'
-    );
+    expect(identityTransformer(node, doc, new CodeMap(source))).toBe('#f00');
   });
 
   it('paletteTransformer resolves palette keys', () => {
     const { node, doc } = scalarFixture(source, ['gesso', 'colors', 'a']);
 
-    expect(paletteTransformer(node, doc as never, new CodeMap(source))).toBe(
-      '#f00'
-    );
+    expect(paletteTransformer(node, doc, new CodeMap(source))).toBe('#f00');
   });
 
   it('paletteTransformer reports unknown keys with a line number', () => {
     const bad = source.replace('a: red', 'a: nope');
     const { node, doc } = scalarFixture(bad, ['gesso', 'colors', 'a']);
 
-    expect(() =>
-      paletteTransformer(node, doc as never, new CodeMap(bad))
-    ).toThrow("Could not resolve 'nope' in gesso.palette on line 5");
+    expect(() => paletteTransformer(node, doc, new CodeMap(bad))).toThrow(
+      "Could not resolve 'nope' in gesso.palette on line 5"
+    );
   });
 
   it('paletteTransformer reports unknown keys on nodes without a range', () => {
@@ -129,16 +125,16 @@ describe('transformers', () => {
     const { node, doc } = scalarFixture(bad, ['gesso', 'colors', 'a']);
     node.range = null;
 
-    expect(() =>
-      paletteTransformer(node, doc as never, new CodeMap(bad))
-    ).toThrow("Could not resolve 'nope' in gesso.palette");
+    expect(() => paletteTransformer(node, doc, new CodeMap(bad))).toThrow(
+      "Could not resolve 'nope' in gesso.palette"
+    );
   });
 
   it('paletteTransformer does not look up quoted strings', () => {
     const quoted = source.replace('a: red', "a: 'not a key'");
     const { node, doc } = scalarFixture(quoted, ['gesso', 'colors', 'a']);
 
-    expect(paletteTransformer(node, doc as never, new CodeMap(quoted))).toBe(
+    expect(paletteTransformer(node, doc, new CodeMap(quoted))).toBe(
       'not a key'
     );
   });
@@ -154,9 +150,7 @@ describe('transformers', () => {
 `;
     const { node, doc } = scalarFixture(nested, ['gesso', 'other', 'b']);
 
-    expect(colorTransformer(node, doc as never, new CodeMap(nested))).toBe(
-      '#f00'
-    );
+    expect(colorTransformer(node, doc, new CodeMap(nested))).toBe('#f00');
   });
 
   it('colorTransformer falls back to the palette', () => {
@@ -168,32 +162,30 @@ describe('transformers', () => {
 `;
     const { node, doc } = scalarFixture(src, ['gesso', 'other', 'b']);
 
-    expect(colorTransformer(node, doc as never, new CodeMap(src))).toBe('#f00');
+    expect(colorTransformer(node, doc, new CodeMap(src))).toBe('#f00');
   });
 
   it('colorTransformer leaves quoted strings alone', () => {
     const src = "gesso:\n  other:\n    b: 'x y'\n";
     const { node, doc } = scalarFixture(src, ['gesso', 'other', 'b']);
 
-    expect(colorTransformer(node, doc as never, new CodeMap(src))).toBe('x y');
+    expect(colorTransformer(node, doc, new CodeMap(src))).toBe('x y');
   });
 
   it('fontFamilyTransformer resolves font-family keys', () => {
     const src = `${source}  other:\n    f: primary.stack\n`;
     const { node, doc } = scalarFixture(src, ['gesso', 'other', 'f']);
 
-    expect(fontFamilyTransformer(node, doc as never, new CodeMap(src))).toBe(
-      'Arial'
-    );
+    expect(fontFamilyTransformer(node, doc, new CodeMap(src))).toBe('Arial');
   });
 
   it('fontFamilyTransformer reports unknown keys with the right path', () => {
     const src = `${source}  other:\n    f: missing\n`;
     const { node, doc } = scalarFixture(src, ['gesso', 'other', 'f']);
 
-    expect(() =>
-      fontFamilyTransformer(node, doc as never, new CodeMap(src))
-    ).toThrow("Could not resolve 'missing' in gesso.typography.font-family");
+    expect(() => fontFamilyTransformer(node, doc, new CodeMap(src))).toThrow(
+      "Could not resolve 'missing' in gesso.typography.font-family"
+    );
   });
 
   // Regression: the no-range message used to say "in gesso.colors".
@@ -202,9 +194,7 @@ describe('transformers', () => {
     const { node, doc } = scalarFixture(src, ['gesso', 'other', 'f']);
     node.range = null;
 
-    expect(() =>
-      fontFamilyTransformer(node, doc as never, new CodeMap(src))
-    ).toThrow(
+    expect(() => fontFamilyTransformer(node, doc, new CodeMap(src))).toThrow(
       new RegExp(
         "^Could not resolve 'missing' in gesso\\.typography\\.font-family$"
       )
@@ -221,7 +211,7 @@ describe('transformers', () => {
       colorTransformer,
       fontFamilyTransformer,
     ]) {
-      expect(visitor(value as never, doc as never, map)).toBe(value);
+      expect(visitor(value as never, doc, map)).toBe(value);
     }
   });
 });
@@ -258,9 +248,9 @@ describe('getScalarVisitor', () => {
     const src = 'gesso:\n  a: 1\n';
     const { node, doc } = scalarFixture(src, ['gesso', 'a']);
 
-    expect(
-      getScalarVisitor(['gesso', 'a'])(node, doc as never, new CodeMap(src))
-    ).toBe(1);
+    expect(getScalarVisitor(['gesso', 'a'])(node, doc, new CodeMap(src))).toBe(
+      1
+    );
   });
 });
 
